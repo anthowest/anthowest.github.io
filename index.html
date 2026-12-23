@@ -23,6 +23,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-bottom:cl
 nav b{margin-right:auto}nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .hero p{margin:20px 0 28px;font-size:19px;color:#c4ded7}
+.reach{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.reach button{font:inherit;font-weight:700;border:0;cursor:pointer}.reach [hidden]{display:none}.btn.alt{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}button:focus-visible{outline:3px solid var(--apricot);outline-offset:3px}
 .btn{display:inline-block;background:var(--apricot);color:#08302b;font-weight:700;padding:13px 22px;border-radius:10px;text-decoration:none}
 .phones{display:flex;gap:18px;height:clamp(330px,42vw,500px);align-items:flex-start}
 .phones img{width:50%;border-radius:26px;height:auto}.phones img+img{margin-top:56px}
@@ -122,6 +123,12 @@ nav b{margin-right:auto}nav a{padding:10px 0;text-decoration:none}nav a:hover{te
 <div class="two" style="margin-top:28px"><div><h3>ConnectCare, 2022</h3><p>A small health record app I built and deployed in a one-week sprint while training as a software engineer. Providers can manage a patient list and add visit records. Python, Django and PostgreSQL.</p><p style="margin-top:14px"><a href="https://github.com/anthowest/ConnectCare">See the code on GitHub</a></p></div>
 <div><h3>Why it matters now</h3><p>I no longer write code for a living. I do know what a data model is and why a small change can be a big job, so I can ask engineers better questions and build my own prototypes.</p></div></div>
 </div></section></main>
-<footer class="band foot" id="contact"><div class="in"><h2>Let’s talk</h2><p>I’m looking for product manager roles in Denver or remote in the US.</p><a class="btn" href="https://www.linkedin.com/in/anthonypwest">Message me on LinkedIn</a>
+<footer class="band foot" id="contact"><div class="in"><h2>Let’s talk</h2><p>I’m looking for product manager roles in Denver or remote in the US.</p><div class="reach"><button type="button" class="btn" id="show">Show my email</button><a class="btn" id="mail" hidden></a><button type="button" class="btn alt" id="copy" hidden>Copy</button><a class="btn alt" href="https://www.linkedin.com/in/anthonypwest">Message me on LinkedIn</a><span id="copied" role="status"></span></div>
 <small>Company and colleague names are left out on purpose.</small></div></footer>
+<script>
+// The address is only put together after a click, so it is not sitting in the page for spam bots
+{const $=i=>document.getElementById(i),mail=$('mail'),said=$('copied');
+$('show').onclick=()=>{const m=[...atob('bW9jLmR1b2xjaUA0MXRzZXd5bm9odG5h')].reverse().join('');mail.textContent=m;mail.href='mailto:'+m;mail.hidden=false;$('copy').hidden=!navigator.clipboard;$('show').hidden=true;mail.focus()};
+$('copy').onclick=()=>navigator.clipboard.writeText(mail.textContent).then(()=>said.textContent='Copied',()=>said.textContent='Couldn\u2019t copy. Select the address instead.')}
+</script>
 </body></html>
