@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staffing portal prototype</title>
+<meta name="description" content="Clickable concept of a staffing portal for home health nurses. All people and cases are made up.">
+<style>
+:root{color-scheme:light;--page:#e7fbf9;--surface:#FFFFFF;--surface2:#f1fcfb;--tint:#ccfffa;--tint2:#58ffee;--shell:#d9efec;--line:#c2e5e2;--control:#6B7C93;--ink:#142d2b;--ink2:#4F6077;--head:#06342f;--blue:#156960;--gold:#ffbc8f;--warnfg:#7A4B07;--warnbg:#FFF2DD;--warnbg2:#FFF8EC;--warnbd:#B5701A;--okfg:#0F6B53;--okbg:#DFF3EC;--okbd:#8FCDB8;--chgfg:#5A3689;--chgbg:#EFE7FB;--chgbd:#B79DE3;--errfg:#A12B22;--errbg:#FBE4E4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{margin:0;background:var(--shell);color:var(--ink);font:16px/1.45 "Myriad Pro",Myriad,Inter,"Segoe UI",Roboto,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1:focus,h2:focus,h3:focus{outline:none}
+h1,h2,h3,p,ul,ol{margin:0}
+/* prototype header and controls */
+.ph{display:flex;align-items:center;gap:20px;max-width:1100px;margin:0 auto;padding:16px 16px 0;flex-wrap:wrap}
+.ph .pt{flex:1}.ph .pt b{display:block;font-size:18px;color:var(--head)}.ph .pt span{font-size:13px;color:var(--ink2)}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;min-height:44px;padding:0 16px;font-weight:700;font-size:15px;color:var(--blue)}
+.seg [aria-current=page]{background:var(--blue);color:#fff}
+.wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:20px 16px 72px}
+.ctl{width:290px;background:var(--surface);border-radius:14px;padding:16px;font-size:14px;box-shadow:0 6px 18px rgba(20,40,60,.1)}
+.ctl h2{font-size:15px;color:var(--blue);margin-bottom:8px}
+.ctl label{display:flex;gap:9px;align-items:flex-start;margin:10px 0;line-height:1.35;cursor:pointer}
+.ctl label.col{flex-direction:column;gap:4px;font-weight:600}
+.ctl select{width:100%;min-height:44px;border:1.5px solid var(--control);border-radius:10px;background:var(--surface2);padding:0 8px;font-size:16px}
+input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:var(--blue)}
+.hint{background:var(--tint);border-radius:8px;padding:10px 12px;font-size:13px;margin:12px 0}
+.menu{display:none}
+.foot0{position:fixed;bottom:0;right:0;background:#4B5563;color:#fff;padding:10px 16px;border-radius:8px 0 0;font-size:12px;text-align:right}
+/* phone */
+.phone{width:406px;height:836px;max-height:calc(100vh - 110px);min-height:620px;flex:none;background:var(--page);border:8px solid #1d2733;border-radius:32px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(20,40,60,.25)}
+.brand{height:60px;flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);padding:0 16px;border-bottom:3px solid var(--gold)}
+.brand img{height:34px;max-width:62%;object-fit:contain;object-position:left}
+.brand span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+#scr{flex:1;overflow-y:auto;padding:16px 16px 28px;overscroll-behavior:contain}
+#bar{flex:none;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 16px rgba(20,40,60,.06)}
+#bar:empty{display:none}
+.tabs{display:flex}.tabs button{flex:1;min-height:62px;background:none;border:0;border-top:3px solid transparent;font-size:13px;font-weight:600;color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs [aria-current]{color:var(--blue);border-top-color:var(--blue);font-weight:700}
+.acts{display:flex;gap:8px}#bar .acts{padding:12px 16px}
+.btn{flex:1;min-height:48px;border-radius:14px;padding:10px 14px;font-weight:700;line-height:1.2;background:var(--surface);color:var(--blue);border:1.5px solid var(--control)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.pri:hover:not(:disabled){background:var(--head)}
+.btn:disabled{background:#E5E9EF;border-color:#9AA6B6;color:#4B5563;cursor:default}
+.btn.full{width:100%;margin-top:16px}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--blue);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* portal content */
+.hero{background:var(--tint);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.hero b{display:block;font-size:21px;font-weight:800;color:var(--head);letter-spacing:-.01em}
+.sub{color:var(--ink2);font-size:14.5px}
+h1.t{font-size:24px;line-height:1.15;color:var(--head);letter-spacing:-.015em;margin:18px 2px 8px}
+.intro{color:var(--ink2);margin:0 2px 14px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 2px 8px rgba(30,60,100,.05)}
+.card h2{font-size:17px;line-height:1.25;color:var(--head)}
+.mi{font-weight:500;color:var(--ink2);white-space:nowrap;margin-left:4px;font-size:.88em;letter-spacing:0}
+.pill{font-size:13px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap;background:var(--warnbg);color:var(--warnfg)}
+.pill.ok{background:var(--okbg);color:var(--okfg)}.pill.chg{background:var(--chgbg);color:var(--chgfg)}
+.srow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow:last-of-type{border:0}
+.srow b{display:block;color:var(--head)}.srow small{display:block;font-size:14px;color:var(--ink2)}
+.srow>div:last-child{text-align:right}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 6px;padding:0;list-style:none}
+.week li{font-size:13px;font-weight:500;color:var(--ink2);text-align:center}.week li:after{content:"";display:block;box-sizing:border-box;height:10px;margin-top:4px;border-radius:5px;background:var(--line)}
+.week .fit,.week .miss{font-weight:700;color:var(--head)}.week .fit:after{background:var(--blue)}.week .miss:after{background:var(--surface);border:2px solid var(--blue)}
+.shifts{margin:10px 0 0}.shifts>div{display:grid;grid-template-columns:96px 1fr auto;gap:0 10px;padding:9px 0;border-top:1px solid var(--line)}.shifts>div:first-child{border:0}.shifts dt{font-weight:700;color:var(--head)}.shifts dd{margin:0;color:var(--ink)}.shifts .h{color:var(--ink2);font-size:15px;white-space:nowrap}.shifts small{display:block;font-size:14px;color:var(--ink2);line-height:1.4}.shifts svg{vertical-align:-2px;margin-left:6px;color:var(--blue)}
+@media(max-width:359px){.shifts>div{grid-template-columns:88px 1fr}.shifts .h{grid-column:2}}
+.card .shifts.tight{margin:8px 0 10px}.tight dt{white-space:nowrap;letter-spacing:-.01em}.tight>div{grid-template-columns:104px 1fr;padding:4px 0;border:0}
+.fitline small{display:block;font-weight:500;font-size:14px;color:var(--ink2)}.fitline{text-align:left;font-weight:600;font-size:15px;color:var(--okfg)}
+.list{list-style:none;padding:0;margin-top:4px}.list li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0;padding-bottom:0}.list li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-top:9px}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:8px 14px;min-height:52px;font-size:15px}.sum b{flex:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.sort{display:flex;gap:18px;align-items:center;margin:6px 2px 0;font-size:15px;color:var(--ink2)}.sort button{background:none;border:0;border-bottom:3px solid transparent;padding:0 2px;min-height:44px;font-weight:600}.sort [aria-pressed=true]{color:var(--blue);border-color:var(--blue);font-weight:700}
+article.card{position:relative}article.card:hover{border-color:var(--blue)}
+.see{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:14px;padding:10px 0 0;background:none;border:0;border-top:1px solid var(--line);color:var(--blue);font-weight:700}.see:after{content:"";position:absolute;inset:0;border-radius:16px}.see:focus-visible{outline:none}.see:focus-visible:after{outline:3px solid var(--blue);outline-offset:2px}
+.go{display:flex;align-items:center;gap:4px}
+.txt{background:none;border:0;padding:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}.days .chip{padding:0;border-radius:12px;font-size:13px}
+.fv{margin-top:6px}.fl{font-size:13px;font-weight:600;color:var(--ink2);margin-top:12px}
+.fromfam{background:var(--tint);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--control);background:var(--surface);font-size:15px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.lab{font-weight:700;color:var(--head);margin:18px 0 8px}
+.pick{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--control);border-radius:12px;padding:10px 12px;margin-top:8px;min-height:56px}
+.pick i{width:24px;height:24px;border:2px solid var(--control);border-radius:7px;flex:none;display:grid;place-items:center;color:#fff}
+.pick[aria-pressed=true]{background:var(--tint);border-color:var(--blue)}.pick[aria-pressed=true] i{background:var(--blue);border-color:var(--blue)}
+.pick b{display:block;color:var(--head)}.pick small{font-size:13.5px;color:var(--ink2)}
+.err{color:var(--errfg);font-size:14px;font-weight:600;margin-top:6px}
+/* sign in */
+.si{padding-top:18px}.si h1{text-wrap:balance;font-size:32px;line-height:1.1;font-weight:800;color:var(--head);letter-spacing:-.02em;margin:0 4px 10px}
+.si .lead{margin:0 4px;color:var(--ink2)}.si .num{display:block;font-size:20px;font-weight:700;color:var(--head)}
+.si .card{padding:20px;border-radius:22px;margin-top:18px}
+.step{font-size:14.5px;font-weight:700;color:var(--ink2);margin-bottom:14px}
+.si label.f{display:block;font-weight:700;margin-top:14px}
+.si label.f em{color:var(--blue);font-style:normal}
+.in{width:100%;height:52px;border:1.5px solid var(--control);border-radius:14px;background:var(--surface2);padding:0 16px;font-size:18px;margin-top:6px}
+.in[aria-invalid=true]{border-color:var(--errfg)}
+.ck{display:flex;gap:12px;margin-top:16px;font-size:15px;line-height:1.4;cursor:pointer}.ck small{display:block;color:var(--ink2);font-size:14px;margin-top:3px}
+.pn{margin-top:16px;padding:9px 12px;text-align:center;font-size:13.5px;color:var(--ink2);border:1px dashed var(--control);border-radius:12px}
+.cen{text-align:center}
+/* done */
+.tick{width:58px;height:58px;border-radius:50%;background:var(--gold);color:var(--head);display:grid;place-items:center;margin:34px auto 14px}
+.next ol{margin:8px 0 0;padding-left:20px}.next li{margin:6px 0;font-size:15px}
+/* text */
+.bub{background:#ECEAEE;border-radius:18px 18px 18px 5px;padding:13px 16px;max-width:90%;margin-top:24px}
+/* overlays */
+#ov{position:absolute;inset:0;background:rgba(15,25,35,.55);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--surface);width:100%;max-height:92%;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px 0}
+.sheet h2{font-size:19px;color:var(--head);margin-bottom:4px}
+.sheet .acts .pri{flex:1.7}.sheet .acts{position:sticky;bottom:0;background:var(--surface);padding:14px 0 16px;margin-top:16px}
+#toast{position:absolute;top:70px;left:12px;right:12px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--okbg);color:var(--okfg);border:1px solid var(--okbd);border-radius:10px;padding:6px 6px 6px 14px;font-weight:600;font-size:14.5px;min-height:52px}
+#toast button{border:0;background:none;color:var(--okfg);font-weight:700;text-decoration:underline;min-height:44px;padding:0 10px}
+/* tour */
+.hl{outline:4px solid var(--gold)!important;outline-offset:3px;border-radius:14px}
+#tip h3{font-size:19px;line-height:1.2;color:var(--head);margin:4px 0 8px}#tip p{font-size:15.5px;margin-bottom:14px}#tip .btn{padding:8px 10px;min-height:44px}
+/* full circle page */
+#circle{max-width:1100px;margin:0 auto;padding:28px 16px 90px}
+#circle>h1{text-wrap:balance;font-size:34px;line-height:1.1;color:var(--head);letter-spacing:-.02em;max-width:22em}
+#circle>p{font-size:17px;color:var(--ink2);max-width:62ch;margin:10px 0 20px}
+#circle h2.s{font-size:23px;color:var(--head);margin:40px 0 4px}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lane{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column}
+.lane.on{border-color:var(--blue);box-shadow:0 0 0 4px var(--tint2)}
+.lane h2{font-size:18px;color:var(--head)}.lane .who{font-size:14px;color:var(--ink2);margin-bottom:10px}
+.lane .big{font-size:21px;font-weight:800;color:var(--head);margin-top:2px}
+.lane .btn{flex:none;margin-top:auto}.lane .msg{font-size:15px;margin:12px 0 16px}
+s{color:var(--ink2);font-weight:500}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-top:14px;padding:4px 18px}
+.map div{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}
+.map div:last-child{border:0}.map dt{font-weight:700;color:var(--head)}.map dd{margin:0;display:flex;gap:14px;align-items:center}.map svg{flex:none;color:var(--blue)}.map .no{color:var(--errfg);font-weight:700}
+.qs{margin-top:10px;padding-left:20px;max-width:75ch}.qs li{margin:8px 0}
+body[data-page=circle] .foot0{position:static}
+@media(max-width:860px){
+ body[data-page=proto]{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ .ph{width:100%;padding:6px 8px;gap:6px;background:var(--head);flex:none;flex-wrap:nowrap}.ph .pt,.foot0{display:none}
+ .seg{background:none;border:0;padding:0;flex:1}.seg button{color:#fff;padding:0 10px;font-size:14px}
+ .ph .btn{flex:none;font-size:14px;padding:0 12px;min-height:44px;border-radius:10px}.menu{display:block}body[data-page=circle] .menu{display:none}
+ body.tour .ph{display:none}
+ .wrap{flex:1;min-height:0;width:100%;flex-direction:column;gap:0;padding:0;align-items:stretch}
+ .ctl{width:auto;border-radius:0;box-shadow:none;flex:none;padding:12px 16px}
+ body:not(.menuon):not(.tour) .ctl{display:none}
+ body.menuon .ctl{position:fixed;inset:56px 0 0;z-index:20;overflow:auto}
+ body.tour .ctl{border-bottom:3px solid var(--gold)}#tip h3{font-size:17px;margin:2px 0 4px}#tip p{font-size:14.5px;line-height:1.4;margin-bottom:10px}
+ .phone{width:auto;height:auto;flex:1;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none}
+ .ph :focus-visible{outline-color:#fff}
+ .lanes{grid-template-columns:1fr}#circle>h1{font-size:28px}
+}
+@media(max-width:380px){.ph{padding:6px 4px;gap:3px}.seg{flex:auto}.seg button,.ph .btn{font-size:13px;padding:0 7px;white-space:nowrap}}
+@media(max-width:860px) and (max-height:520px){body[data-page=proto]{height:auto;overflow:auto}.wrap{flex:none}.phone{flex:none;height:560px}}
+@media(prefers-reduced-motion:no-preference){.sheet.in-{animation:up .2s ease-out}@keyframes up{from{transform:translateY(30px)}}}
+</style></head><body data-page="proto">
+<header class="ph"><div class="pt"><b>Staffing Portal</b><span>Nurse view, job matching 2.0 concept (v1)</span></div>
+<nav class="seg" aria-label="Pages"><button data-a="page" data-v="proto" id="pgp">Prototype</button><button data-a="page" data-v="circle" id="pgc">Full circle</button></nav>
+<button class="btn pri" style="flex:none" data-a="tour">Walkthrough</button><button class="btn menu" data-a="menu">Menu</button></header>
+<main id="circle" hidden></main>
+<div class="wrap" id="wrap">
+<aside class="ctl" aria-label="Prototype controls"><div id="ctl">
+ <h2>Prototype controls</h2>
+ <label class="col">Go to screen<select id="goto"></select></label>
+ <label><input type="checkbox" id="f-first" checked>First-time nurse (text consent, create PIN)</label>
+ <label><input type="checkbox" id="f-peek">Alternative: sign in only when interested</label>
+ <div class="hint">Phone: <b>(123) 456-7890</b><br>Code: <b>123456</b><br>Returning PIN: <b>4242</b></div>
+ <button class="btn full" style="margin-top:0" data-a="reset">Restart prototype</button></div>
+ <div id="tip" hidden></div></aside>
+<main class="phone" aria-label="Phone screen"><div class="brand" id="brand"><img alt="Acme Home Health" src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%2740%27%20viewBox%3D%270%200%20220%2040%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2720%27%20r%3D%2714%27%20fill%3D%27%23156960%27/%3E%3Cpath%20d%3D%27M9%2021l5%205%209-11%27%20stroke%3D%27white%27%20stroke-width%3D%273.500%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27/%3E%3Ctext%20x%3D%2738%27%20y%3D%2727%27%20font-family%3D%27Inter%2CSegoe%20UI%2CRoboto%2CArial%2Csans-serif%27%20font-size%3D%2719%27%20font-weight%3D%27700%27%20fill%3D%27%2306342f%27%3EAcme%20Home%20Health%3C/text%3E%3C/svg%3E"><span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 7V5a4 4 0 118 0v2h.5A1.5 1.5 0 0114 8.500v5a1.5 1.5 0 01-1.500 1.500h-9A1.5 1.5 0 012 13.500v-5A1.5 1.5 0 013.500 7H4zm1.500 0h5V5a2.5 2.5 0 00-5 0v2z" fill="currentColor"/></svg>Secure portal</span></div>
+<div id="scr"></div><div id="bar"></div><div id="toast" hidden></div><div id="say" class="sr" role="status"></div><div id="ov" hidden></div></main></div>
+<footer class="foot0">Designed by Anthony West<br>Concept only. People and cases are made up.</footer>
+<script>{
+const CO='Acme Home Health',LINE='800-555-0100';
+const ST='OH',place=c=>c.town+', '+ST; // made-up towns; one state for the demo
+const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],F=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const CASES=[
+{id:1,town:'Fernbrook',mi:4,lic:['RN','LPN'],sh:[[2,16,20],[4,19,7],[6,9,13]],mg:['Monday to Friday, evening (5 to 8 PM)','Saturday, morning (8 AM to 12 PM)'],age:'6 to 9 years',lb:'40 to 60 lb',lift:'Needs to be lifted',care:['Feeding tube care','Seizure monitoring'],pets:['Dogs'],ok:'December 18',isNew:1},
+{id:2,town:'Alder Creek',mi:9,lic:['RN','LPN'],sh:[[2,7,17],[3,7,17],[5,7,17]],mg:['Tuesday, afternoon (12 to 5 PM)','Thursday, afternoon (12 to 5 PM)'],age:'6 to 9 years',lb:'50 to 70 lb',lift:'Walks with some help',care:['Feeding tube care','Goes to school with the child'],pets:[],ok:'December 14',isNew:1},
+{id:3,town:'Harrow Glen',mi:14,lic:['RN','LPN'],sh:[[3,9,15],[4,9,15],[5,9,15],[6,9,15]],mg:['Saturday, morning (8 AM to 12 PM)','Sunday, afternoon (12 to 5 PM)'],age:'1 to 3 years',lb:'20 to 30 lb',lift:'Needs to be lifted',care:['Oxygen monitoring','Medication by mouth'],pets:['Cats'],ok:'December 9'},
+{id:4,town:'Millhaven',mi:12,lic:['RN','LPN'],sh:[[0,19,7],[1,19,7]],mg:['Monday, evening (5 to 8 PM)'],age:'Under 1 year',lb:'10 to 20 lb',lift:'Needs to be lifted',care:['Tracheostomy care','Ventilator care'],pets:['Cats'],ok:'December 3'},
+{id:5,town:'Stonebridge',mi:17,lic:['RN','LPN'],sh:[[0,8,18],[6,8,18]],mg:['Wednesday, evening (5 to 8 PM)'],age:'13 to 17 years',lb:'100 to 120 lb',lift:'Moved with a lift device',care:['Transfers with a lift device','Feeding tube care'],pets:[],ok:'November 28'},
+{id:6,town:'Lakemont',mi:22,lic:['RN'],sh:[[2,15,23],[4,15,23]],mg:['Friday, morning (8 AM to 12 PM)'],age:'10 to 12 years',lb:'70 to 90 lb',lift:'Walks without help',care:['IV medication','Seizure monitoring'],pets:[],smoke:1,ok:'December 1'},
+{id:7,town:'Pine Hollow',mi:28,lic:['RN','LPN'],sh:[[2,7,15],[3,7,15],[4,7,15]],mg:['Monday, morning (8 AM to 12 PM)'],age:'6 to 9 years',lb:'40 to 60 lb',lift:'Walks without help',care:['Seizure monitoring','Medication by mouth'],pets:['Dogs'],ok:'December 11'}];
+const fresh=()=>({s:'sms',id:1,page:'proto',first:true,peek:false,notes:false,inn:false,then:null,phone:'',c1:false,c2:false,p:{lic:'LPN',mi:20,days:[2,3,4,5,6],shifts:['Days','Evenings'],home:['Dogs','Cats'],texts:'When a case fits'},zip:'',want:{},no:{},sort:'Closest',sheet:null,f:{},y:0,fam:0,tour:-1});
+let S=fresh(),au={code:'',pin:'',pin2:''},er={},undo=null,timer,opener=null;
+const $=i=>document.getElementById(i),C=i=>CASES.find(c=>c.id==i);
+const tm=h=>(h%12||12)+' '+(h<12?'AM':'PM'),hrs=([,a,b])=>(b-a+24)%24,band=([,a])=>a>=19?'Nights':a>=15?'Evenings':'Days';
+// The Fernbrook case follows the family's answers once a coordinator updates the record (Full circle page)
+const sh=c=>c.id==1&&S.fam>=2?[[2,15,19],...c.sh.slice(1)]:c.sh;
+const fitS=x=>S.p.days.includes(x[0])&&S.p.shifts.includes(band(x));
+const fitN=c=>sh(c).filter(fitS).length;
+const fits=c=>c.lic.includes(S.p.lic)&&c.mi<=S.p.mi&&fitN(c)&&c.pets.every(x=>S.p.home.includes(x))&&(!c.smoke||S.p.home.includes('Smoking'));
+const matches=()=>CASES.filter(c=>fits(c)&&!S.want[c.id]&&!S.no[c.id]).sort((a,b)=>S.sort=='Closest'?a.mi-b.mi:fitN(b)/sh(b).length-fitN(a)/sh(a).length||a.mi-b.mi);
+const pl=(x,w)=>x+' '+w+(x==1?'':'s'),tot=c=>sh(c).reduce((t,x)=>t+hrs(x),0);
+const ic=(d,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const OK='M5 12.500l4.500 4.500L19 7.500',AR='M4 12h15M13 6l6 6-6 6',DN='M12 4v15M6 13l6 6 6-6';
+const chip=(k,v,on,l=v)=>`<button class="chip" data-a="${k}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`;
+const when=x=>`${tm(x[1])} to ${tm(x[2])}`;
+const night=x=>x[2]<x[1],MOON='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.2 9.6A5.6 5.6 0 016.4 2.8a5.6 5.6 0 106.8 6.8z" fill="currentColor"/></svg>';
+// why a shift is outside the nurse's choices, in the nurse's own terms
+const why=x=>{const d=!S.p.days.includes(x[0]),b=!S.p.shifts.includes(band(x));const l=[d&&F[x[0]]+'s',b&&band(x).toLowerCase()].filter(Boolean);return l.length?'You didn’t pick '+l.join(' or '):''};
+const whyAll=a=>{const w=a.filter(why);if(!w.length)return '';const d=w.filter(x=>!S.p.days.includes(x[0])).map(x=>F[x[0]]+'s'),n=!S.p.shifts.includes(band(w[0]))&&band(w[0]).toLowerCase(),l=[...d,n].filter(Boolean);return 'You didn’t pick '+(l.length>1?l.slice(0,-1).join(', ')+' or '+l.at(-1):l[0])};
+const ends=x=>night(x)?`Ends ${F[(x[0]+1)%7]} morning`:'';
+const small=a=>a.filter(Boolean).map(t=>`<small>${t}</small>`).join('');
+// one schedule row, used on every screen: day, time, hours, then anything unusual
+const row=(x,time=when(x),note=why(x))=>`<div><dt>${F[x[0]]}</dt><dd>${time}${night(x)?MOON:''}${small([ends(x),note])}</dd><dd class="h">${hrs(x)} hours</dd></div>`;
+const rows=c=>`<dl class="shifts">${sh(c).map(x=>row(x)).join('')}</dl>`;
+const home=c=>[c.smoke?'Smoking home':'Non-smoking home',c.pets.length?'has '+c.pets.join(' and ').toLowerCase():'no pets'].join(', ');
+const pillFor=c=>c.id==1&&S.fam>=2?'<span class="pill chg">Updated</span>':c.isNew?'<span class="pill">New</span>':'';
+const e=k=>er[k]?`<p class="err" id="e-${k}" role="alert">${er[k]}</p>`:'';
+const inp=(k,l,ph,v,x='')=>`<label class="f" for="i-${k}">${l} <em>*</em></label><input class="in" id="i-${k}" data-i="${k}" aria-required="true" inputmode="numeric" placeholder="${ph}" value="${v}" ${er[k]?`aria-invalid="true" aria-describedby="e-${k}"`:''} ${x}>${e(k)}`;
+const si=(h,lead,step,body,after)=>`<div class="si"><h1 tabindex="-1">${h}</h1><p class="lead">${lead}</p><div class="card"><p class="step">${step}</p><p class="sub">* Required</p>${body}</div>${after}</div>`;
+const pinT=()=>`type="${S.see?'text':'password'}" maxlength="4" autocomplete="off"`,eye=()=>`<button type="button" class="link" data-a="show2">${S.see?'Hide':'Show'} PIN</button>`;
+const names=a=>a.map(x=>F[x[0]]).join(', ');
+const week=c=>{const y=sh(c).filter(fitS),n=sh(c).filter(x=>!fitS(x));return `<ul class="week" aria-hidden="true">${D.map((d,i)=>`<li class="${y.some(x=>x[0]==i)?'fit':n.some(x=>x[0]==i)?'miss':''}">${d}</li>`).join('')}</ul><p class="sr">${y.length?'Fits your week: '+names(y)+'.':''} ${n.length?'Outside your week: '+names(n)+'.':''}</p>`};
+const fitText=c=>{const a=fitN(c),b=sh(c).length;return a==b?(b==1?'The open shift fits':`All ${b} shifts fit`)+' your week':`${a} of ${b} shifts ${a==1?'fits':'fit'} your week`};
+const fitHrs=c=>{const a=sh(c).filter(fitS).reduce((t,x)=>t+hrs(x),0),b=tot(c);return (a==b?b:`${a} of ${b}`)+' hours a week'};
+const checks=a=>`<ul class="list">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const times=c=>{const g={};sh(c).forEach(x=>(g[when(x)+(why(x)?(S.p.shifts.includes(band(x))?1:2):'')]??=[]).push(x));return `<dl class="shifts tight">${Object.values(g).map(a=>`<div><dt>${short(a.map(x=>x[0]))}</dt><dd>${when(a[0])}${night(a[0])?MOON:''}${night(a[0])?'<span class="sr">, ends the next morning</span>':''}${small([whyAll(a)])}</dd></div>`).join('')}</dl>`};
+const short=a=>a.length==7?'any day':a.length>2&&a.at(-1)-a[0]==a.length-1?D[a[0]]+' to '+D[a.at(-1)]:a.map(d=>D[d]).join(', ')||'no days';
+const V={
+sms:()=>`<h1 class="t cen" tabindex="-1" style="font-size:18px;margin-bottom:0">${CO}</h1><p class="sub cen">Text message, today at 9:05 AM</p><div class="bub">${CO}: Hi Jamie, 4 open cases near Fernbrook, ${ST} fit your schedule. See them here:<br><button class="link" data-a="enter">short.link/cases</button><br>Reply STOP to unsubscribe.</div><p class="sub" style="margin:14px 4px">Tap the link to begin.</p>`,
+phone:()=>S.first?si("Let’s make sure it’s you",'Enter your phone number. We’ll text you a code.','Step 1 of 3: Tell us where to text your code',inp('phone','Phone number','(555) 123-4567',S.phone,'type="tel" autocomplete="tel-national"')+`<label class="ck"><input type="checkbox" id="c1" aria-required="true" ${er.con?'aria-invalid="true" aria-describedby="e-con"':''} ${S.c1?'checked':''}><span>I agree to receive text messages from ${CO} at the phone number I entered above. *<small>These texts include login codes and open cases. Message frequency varies. Msg &amp; data rates may apply. Reply STOP at any time to unsubscribe.</small></span></label><div class="ck"><input type="checkbox" id="c2" aria-required="true" aria-labelledby="c2t" ${er.con?'aria-invalid="true" aria-describedby="e-con"':''} ${S.c2?'checked':''}><span id="c2t"><label for="c2">I agree to the</label> <button type="button" class="txt" data-a="doc">Terms of Use</button> and <button type="button" class="txt" data-a="doc">Privacy Policy</button>. *</span></div>${e('con')}<button class="btn pri full" data-a="phoneGo">Send my code</button>`,`<p class="pn">Prototype only: phone <b>(123) 456-7890</b></p>`)
+:si('Welcome back','Enter the phone number on your account and we’ll text you a code.','Step 1 of 2: Tell us where to text your code',inp('phone','Phone number','(555) 123-4567',S.phone,'type="tel" autocomplete="tel-national"')+`<button class="btn pri full" data-a="phoneGo">Send my code</button>`,`<p class="pn">Prototype only: phone <b>(123) 456-7890</b></p>`),
+code:()=>si(S.first?'Enter your code':'Enter your code and PIN',`We sent a one-time passcode to<span class="num">${S.phone||'(123) 456-7890'}</span>`,S.first?'Step 2 of 3: Enter the code we sent you':'Step 2 of 2: Enter your code and PIN number',inp('code','Text code','6 digits',au.code,'maxlength="6" autocomplete="one-time-code"')+(S.first?'':inp('pin','Your PIN number','4 digits',au.pin,pinT())+eye())+`<button class="btn pri full" data-a="codeGo">${S.first?'Continue':'Confirm'}</button><div class="between"><button class="link" data-a="resend">Resend code</button><button class="link" data-a="phoneBack">Change number</button></div>`,`<p class="pn">Prototype only: the code is <b>123456</b>${S.first?'':', the PIN is <b>4242</b>'}</p>`),
+pin:()=>si('Create your PIN','Choose a PIN you will use next time. It must be 4 digits, numbers only.','Step 3 of 3: Choose your PIN',inp('pin','New PIN','4 digits',au.pin,pinT())+inp('pin2','Enter it again','4 digits',au.pin2,pinT())+eye()+`<button class="btn pri full" data-a="pinGo">Create my PIN</button>`,`<p class="pn">Prototype only: any 4-digit PIN works, such as <b>4242</b></p>`),
+cases:()=>{const m=matches();return `<p class="sub" style="margin:6px 2px 0">${S.inn?'Hi Jamie':'Open cases near '+S.zip}</p><h1 class="t" style="margin:2px 2px 12px" tabindex="-1">${m.length?pl(m.length,'open case')+(m.length==1?' fits':' fit')+' your week':'No open cases fit right now'}</h1>
+<button class="sum" data-a="go" data-v="info"><span>${S.p.lic}, ${S.p.mi} miles, ${short(S.p.days)}, ${S.p.shifts.length==3?'any shift':S.p.shifts.join(' and ').toLowerCase()||'no shifts'}</span><b>Change</b></button>
+${m.length>1?`<div class="sort" role="group" aria-label="Sort by"><span>Sort by</span>${['Closest','Best fit'].map(x=>`<button data-a="sort" data-v="${x}" aria-pressed="${S.sort==x}">${x}</button>`).join('')}</div>`:''}
+${m.map(c=>`<article class="card" id="c${c.id}"><div class="between"><h2>${place(c)} <span class="mi">${c.mi} miles</span></h2>${pillFor(c)}</div>${week(c)}${times(c)}<p class="sub">${c.age}, ${c.lb}<br>${c.lift}</p><button class="see" data-a="open" data-v="${c.id}"><span class="fitline">${fitText(c).replace(' your week','')}<small>${fitHrs(c)}</small></span><span class="go">See case <span class="sr">in ${place(c)}</span>${ic('M9 6l6 6-6 6',18)}</span></button></article>`).join('')||`<div class="card"><h2>Try a wider search</h2><p class="sub" style="margin-top:6px">Add a day, another shift or a longer drive to see more.</p><button class="btn pri full" data-a="go" data-v="info">Change what I see</button></div>`}
+${Object.keys(S.no).length?`<p class="cen"><button class="link" data-a="unhide">Show ${pl(Object.keys(S.no).length,'hidden case')}</button></p>`:''}
+`},
+detail:()=>{const c=C(S.id);return `<button class="link" data-a="back">Back to cases</button><h1 class="t" style="margin-top:4px" tabindex="-1">${place(c)} <span class="mi">${c.mi} miles</span></h1><p class="intro">${c.lic.join(' or ')}.</p>
+<div class="card" id="shifts"><div class="between"><h2>${fitText(c)}</h2>${pillFor(c)}</div><p class="sub">${fitHrs(c)}</p>${week(c)}${rows(c)}<p class="fromfam" id="fam">The family confirmed this schedule on <b>${c.id==1&&S.fam>=2?'December 22':c.ok}</b>.</p></div>
+
+<div class="card" id="client"><h2>About the client</h2>${[['Age',c.age],['Weight',c.lb],['Moving and lifting',c.lift]].map(([a,b])=>`<div class="srow"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+<div class="card"><h2>Care needed</h2>${checks(c.care)}</div>
+<div class="card"><h2>The home</h2>${checks([c.smoke?'Smoking home':'Non-smoking home',c.pets.length?'Has '+c.pets.join(' and ').toLowerCase():'No pets'])}<p class="sub" style="margin-top:8px">To protect the family, we show only the town and state. Your recruiter shares more after you talk.</p></div>
+<div class="card" id="mg"><h2>Meet and greets</h2><p class="sub" style="margin-top:4px">Times the family chose</p>${checks(c.mg)}</div>`},
+done:()=>{const c=C(S.id),w=S.want[c.id]||{sh:[0],mg:[]};return `<div class="cen"><div class="tick">${ic(OK,30)}</div><h1 class="t" tabindex="-1">Thank you!</h1><p class="intro">We sent your interest in ${pl(w.sh.length,c.town+' shift')} to a recruiter.</p></div>
+<div class="card next"><h2>What happens next</h2><ol><li>A recruiter reviews your answer.</li><li>They call or text you about the case.</li><li>If it’s a good fit, they set up a meet and greet at a time you both picked.</li></ol><p class="sub" style="margin-top:8px">This tells us you’re interested. It is not a job offer.</p></div><button class="btn pri full" data-a="go" data-v="cases">See other cases</button><p class="cen" id="fix" style="margin-top:6px"><button class="link" data-a="edit" data-v="${c.id}">Change my answer</button></p>`},
+mine:()=>{const k=Object.keys(S.want);return `<h1 class="t" tabindex="-1">My interest</h1><p class="intro">Cases you told us about, and where each one stands.</p>
+${k.map(i=>{const c=C(i),w=S.want[i],ch=i==1&&S.fam>=2&&w.fam<2&&w.sh.includes(0);return `<div class="card" id="w${i}"><div class="between"><h2>${place(c)}</h2><span class="pill ${ch?'':'ok'}">${ch?'Shift changed':'With a recruiter'}</span></div>${ch?`<div class="fromfam" id="chg"><b>The family changed a shift.</b> Tuesday now starts an hour earlier. Does it still work for you?</div>`:''}<dl class="shifts">${w.sh.map(j=>sh(c)[j]).map(x=>ch&&x[0]==2?row(x,'<span class="sr">Was</span> <s>4 PM to 8 PM</s><br><span class="sr">Now</span> <b>'+when(x)+'</b>',''):row(x,when(x),'')).join('')}</dl>${w.mg.length?`<p class="fl">Meet and greet times you picked</p>${w.mg.map(j=>`<p>${c.mg[j]}</p>`).join('')}`:''}<div class="acts" style="margin-top:14px"><button class="btn" data-a="edit" data-v="${i}">Change answer</button>${ch?`<button class="btn pri" data-a="still" data-v="${i}">✓ Still works</button>`:`<button class="btn" data-a="drop" data-v="${i}">Not interested</button>`}</div></div>`}).join('')||'<div class="card"><h2>Nothing here yet</h2><p class="sub" style="margin-top:6px">When you say you’re interested in a case, you can follow it here.</p><button class="btn pri full" data-a="go" data-v="cases">See open cases</button></div>'}
+`},
+info:()=>{const p=S.p;return `<h1 class="t" tabindex="-1">What I’m looking for</h1><p class="intro">Tap to change. Your cases${S.inn?' and texts follow':' follow'} these choices.</p>
+${S.inn?'':`<div class="card">${inp('zip','My ZIP code','5 digits',S.zip,'maxlength="5" autocomplete="postal-code" style="margin-bottom:2px"').replace('class="f"','class="f" style="display:block;font-weight:700"')}</div>`}
+<div class="card" id="i-days"><h2>Days I can work</h2><div class="days" role="group" aria-label="Days">${days('day',p.days)}</div><p class="lab" style="margin-bottom:0">Shifts</p><p class="sub" style="margin-bottom:8px">Days start before 3 PM. Evenings start from 3 PM, and nights from 7 PM.</p><div class="chips" role="group" aria-label="Shifts">${['Days','Evenings','Nights'].map(x=>chip('shift',x,p.shifts.includes(x))).join('')}</div></div>
+<div class="card"><h2>How far I’ll drive</h2><div class="chips" role="group" aria-label="How far I’ll drive" style="margin-top:10px">${[10,20,30].map(x=>chip('mi',x,p.mi==x,x+' miles')).join('')}</div>${S.inn?'':`<p class="lab">My license</p><div class="chips" role="group" aria-label="My license">${['RN','LPN'].map(x=>chip('lic',x,p.lic==x)).join('')}</div>`}</div>
+<div class="card"><h2>Homes I’m fine with</h2><div class="chips" role="group" aria-label="Homes I’m fine with" style="margin-top:10px">${['Dogs','Cats','Smoking'].map(x=>chip('home',x,p.home.includes(x))).join('')}</div></div>
+${S.inn?`<p class="sub" style="margin:14px 4px 0">Your license on file is <b>${p.lic}</b>. Call us to update it.</p><div class="card"><h2>Text me</h2><div class="chips" role="group" aria-label="Text me" style="margin-top:10px">${['When a case fits','Once a week','Pause texts'].map(x=>chip('texts',x,p.texts==x)).join('')}</div></div>`:''}
+`}};
+const days=(k,a)=>D.map((d,i)=>`<button class="chip" data-a="${k}" data-v="${i}" aria-label="${F[i]}" aria-pressed="${a.includes(i)}">${d}</button>`).join('');
+const foot=(t,a,dis)=>`<div class="acts"><button class="btn" data-a="close">Cancel</button>${a?`<button class="btn pri" data-a="${a}" ${dis?'disabled':''}>${t}</button>`:''}</div>`;
+const pick=(k,i,on,b,s)=>`<button class="pick" data-a="${k}" data-v="${i}" aria-pressed="${on}"><i>${on?ic(OK,16):''}</i><span><b>${b}</b><small>${s}</small></span></button>`;
+const picked=c=>{const a=S.f.sh;return `You picked <b>${pl(a.length,'shift')}, ${a.reduce((t,i)=>t+hrs(sh(c)[i]),0)} hours a week</b>.`};
+const SH={
+want:()=>{const c=C(S.id),f=S.f;return `<h2 id="sh" tabindex="-1">Which shifts work for you?</h2><p class="sub">${place(c)}. Pick one or more.</p><div id="ps" role="group" aria-label="Shifts">${sh(c).map((x,i)=>pick('psh',i,f.sh.includes(i),`${F[x[0]]}, ${when(x)}`,[`${hrs(x)} hours`,ends(x),why(x)].filter(Boolean).join('. ')+(why(x)||night(x)?'.':''))).join('')}</div>${f.sh.length?`<p class="sub" id="pt" style="margin-top:10px">${picked(c)}</p>`:'<p class="err" role="alert">Choose at least one shift.</p>'}
+<p class="lab" style="margin-bottom:0">When could you meet the family?</p><p class="sub">These are the times the family chose. You can skip this.</p><div id="pm" role="group" aria-label="Meet and greet times">${c.mg.map((x,i)=>{const [a,b]=x.split(' (');return pick('pmg',i,f.mg.includes(i),a,b.slice(0,-1))}).join('')}</div>${foot(S.want[c.id]?'Save change':'Send to a recruiter','send',!f.sh.length)}`},
+no:()=>`<h2 id="sh" tabindex="-1">What didn’t fit?</h2><p class="sub">We’ll hide this case. Your answer helps us send better ones.</p><div class="chips" style="margin-top:14px">${['Too far','Wrong hours','Not the right care','The home','Something else'].map(x=>chip('why',x)).join('')}</div>${foot()}`};
+function bar(){const w=Object.keys(S.want).length;
+ if(S.s=='detail')return S.want[S.id]?'<div class="acts"><button class="btn pri" data-a="go" data-v="mine">View my interest</button></div>':'<div class="acts"><button class="btn" data-a="nope">Not for me</button><button class="btn pri" data-a="want">I’m interested</button></div>';
+ if(!['cases','mine','info','done'].includes(S.s))return '';const m=matches().length,live=S.s=='info'?`<div class="acts" id="live"><button class="btn pri" data-a="show">${m?'Show '+pl(m,'case'):'No cases fit yet'}</button></div>`:'';
+ if(!S.inn)return live;
+ return live+`<nav class="tabs" aria-label="Portal">${[['cases','Cases','M4 6h16M4 12h16M4 18h10'],['mine','My interest'+(w?` (${w})`:''),'M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z'],['info','Preferences','M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500v5M8 14.500v5']].map(([k,l,i])=>`<button data-a="go" data-v="${k}" ${S.s==k?'aria-current="page"':''}>${ic(i,22)}${l}</button>`).join('')}</nav>`}
+function circle(){const f=S.fam,was='4 PM to 8 PM',now='3 PM to 7 PM';
+ $('circle').innerHTML=`<h1 tabindex="-1">The family’s answers become the nurse’s open case</h1><p>The two portals are two ends of one loop. A family keeps the schedule current, a coordinator checks it, and nurses see it. Try it with one shift change.</p>
+<div class="lanes"><div class="lane ${f==0?'on':''}"><h2>1. Family portal</h2><p class="who">Jane D.’s family</p><b>Tuesday, no coverage</b><p class="big">${f?`<span class="sr">Was</span> <s>${was}</s><br><span class="sr">Now</span> ${now}`:was}</p><p class="msg">${f?'The family sent one change to their care coordinator.':'School pickup moved. The family needs the shift to start an hour earlier.'}</p><button class="btn pri" data-a="fam" data-v="1" ${f?'disabled':''}>${f?'Change sent':'Send the change'}</button></div>
+<div class="lane ${f==1?'on':''}"><h2>2. Care coordinator</h2><p class="who">Reviews before anything changes</p><b>${f>=2?'Change approved':f?'1 change to review':'Nothing to review'}</b><p class="big">${f>=2?'Care record updated':f?'Tuesday: '+now:'Waiting'}</p><p class="msg">${f>=2?'Checked and saved to the record.':f?'Until this is approved, nurses still see the old time.':'Family changes land here first.'}</p><button class="btn pri" data-a="fam" data-v="2" ${f==1?'':'disabled'}>${f>=2?'Approved':'Approve the change'}</button></div>
+<div class="lane ${f>=2?'on':''}"><h2>3. Staffing portal</h2><p class="who">Jamie R., LPN, 4 miles away</p><b>Tuesday, Fernbrook, ${ST}</b><p class="big">${f>=2?`<span class="sr">Was</span> <s>${was}</s><br><span class="sr">Now</span> ${now}`:was}</p><p class="msg">${f>=2?'The case is updated. Jamie already said yes to this shift, so the portal asks if it still works.':'Jamie sees an open shift, a town, a state and a distance. No name or address.'}</p><button class="btn ${f>=2?'pri':''}" data-a="asJamie">${f>=2?'See what Jamie sees':'See the case'}</button></div></div>
+${f?'<p style="margin:14px 0 0"><button class="link" data-a="fam" data-v="0">Start this example over</button></p>':''}
+<h2 class="s">What crosses over, and what stays private</h2><dl class="map">${[['Care schedule','Only shifts with no coverage, as <b>open shifts</b>'],['Meet and greets','Times a nurse can pick when they say they’re interested'],['Date last confirmed','“The family last confirmed this schedule on” that date'],['Time away','The case pauses until the family is back'],['Not meeting nurses','The case is hidden from nurses'],['Home address','Town, state and distance only'],['Birth date','Age range only'],['Name and phone','<span class="no">Never shown in the staffing portal</span>'],['Work or school schedule','<span class="no">Stays with the care coordinator</span>']].map(([a,b])=>`<div><dt>${a}</dt><dd>${ic(AR,20)}<span>${b}</span></dd></div>`).join('')}</dl>`}
+function draw(top){const a=document.activeElement,key=a?.dataset?.a&&`[data-a="${a.dataset.a}"]${a.dataset.v!=null?`[data-v="${a.dataset.v}"]`:''}`,sc=$('scr'),y=sc.scrollTop,sy=$('ov').firstChild?.scrollTop||0,circ=S.page=='circle';
+ document.body.dataset.page=S.page;document.body.classList.toggle('notes',S.notes);document.body.classList.toggle('tour',S.tour>=0);
+ $('circle').hidden=!circ;$('wrap').hidden=circ;$('pgp').toggleAttribute('aria-current',0);for(const [i,on] of [['pgp',!circ],['pgc',circ]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
+ if(circ){circle();if(top){scrollTo(0,0);$('circle').querySelector('h1').focus({preventScroll:true})}else if(key)(document.querySelector(key+':not(:disabled)')||$('circle').querySelector('.lane.on button'))?.focus({preventScroll:true});return}
+ $('f-first').checked=S.first;$('f-peek').checked=S.peek;
+ document.title=({sms:'Text message',phone:'Sign in',code:'Enter your code',pin:'Create your PIN',cases:'Open cases',detail:'Case details',done:'Interest sent',mine:'My interest',info:'What I’m looking for'})[S.s]+' - Staffing portal prototype';$('brand').hidden=S.s=='sms';sc.style.background=S.s=='sms'?'#fff':'';sc.innerHTML=V[S.s]();$('bar').innerHTML=bar();
+ $('ov').hidden=!S.sheet;$('ov').innerHTML=S.sheet?`<div class="sheet ${top?'in-':''}" role="dialog" aria-modal="true" aria-labelledby="sh">${SH[S.sheet]()}</div>`:'';
+ for(const i of['scr','bar'])$(i).inert=!!S.sheet;
+ if(top){if(!S.sheet)sc.scrollTop=0;else sc.scrollTop=y;(S.sheet?$('sh'):sc.querySelector('h1'))?.focus({preventScroll:true})}
+ else{sc.scrollTop=y;if($('ov').firstChild)$('ov').firstChild.scrollTop=sy;if(key)(S.sheet?$('ov'):document).querySelector(key)?.focus({preventScroll:true})}}
+const hide=()=>{clearTimeout(timer);$('toast').hidden=true};
+const say=t=>{$('say').textContent='';setTimeout(()=>$('say').textContent=t,60)};
+// a message with Undo stays until it is dismissed or the nurse moves on
+function toast(t,u){undo=u;clearTimeout(timer);$('toast').innerHTML=`<span>${t}</span><span style="flex:none">${u?'<button data-a="undo">Undo</button>':''}<button data-a="dismiss" aria-label="Dismiss message">✕</button></span>`;$('toast').hidden=false;say(t+(u?' Undo is available.':''));if(!u)timer=setTimeout(hide,10000)}
+const go=s=>{S.s=s;S.sheet=null;er={};hide();draw(1)};
+const sheet=(k,op)=>{opener=op;S.sheet=k;hide();draw(1)};
+const close=()=>{S.sheet=null;draw();opener&&document.querySelector(opener)?.focus({preventScroll:true})};
+const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v].sort();
+const prep=()=>{const c=C(S.id),w=S.want[S.id],g=sh(c).map((x,i)=>fitS(x)?i:-1).filter(i=>i>=0);S.f=w?{sh:[...w.sh],mg:[...w.mg]}:{sh:g,mg:[]}};
+const bad=o=>{er=o;draw();const k=Object.keys(o)[0];($('i-'+k)||$(S.c1?'c2':'c1'))?.focus()};
+const signed=()=>{S.inn=true;au={code:'',pin:'',pin2:''};const t=S.then;S.then=null;if(t){S.id=t;S.s='detail';prep();er={};sheet('want','[data-a="want"]')}else go('cases')};
+const digits=v=>v.replace(/\D/g,'');
+const count=()=>{const m=matches().length;say(m?pl(m,'case')+(m==1?' fits':' fit'):'No cases fit yet')};
+const A={
+go,page(v){S.page=v;if(S.tour>=0)tour(-1);document.body.classList.remove('menuon');draw(1)},menu(){document.body.classList.toggle('menuon')},
+enter(){go(S.inn?'cases':S.peek?'info':'phone')},show(){if(!S.inn&&S.zip.length<5)return bad({zip:'Enter your 5-digit ZIP code.'});go('cases')},
+phoneGo(){const p=digits(S.phone);if(p!='1234567890')return bad({phone:p.length<10?'Enter a 10-digit phone number.':'We couldn’t find a match. Check the number and try again.'});if(S.first&&!(S.c1&&S.c2))return bad({con:'Check both boxes to continue.'});go('code')},
+codeGo(){if(au.code!='123456')return bad({code:au.code.length<6?'Enter the 6-digit code.':'That code doesn’t match. Try again.'});if(!S.first&&au.pin!='4242')return bad({pin:'That PIN doesn’t match. Try again.'});S.first?go('pin'):signed()},
+doc(){toast('The full version opens this document.')},phoneBack(){au.code='';go('phone')},show2(){S.see=!S.see;draw()},resend(){toast('New code sent.')},
+pinGo(){if(!/^\d{4}$/.test(au.pin))return bad({pin:'Enter 4 digits.'});if(/^(\d)\1{3}$/.test(au.pin)||['1234','4321','9876','6789'].includes(au.pin))return bad({pin:'That PIN is too easy to guess. Choose another.'});if(au.pin!=au.pin2)return bad({pin2:'The PINs don’t match.'});signed()},
+open(v){S.y=$('scr').scrollTop;S.id=+v;go('detail')},back(){const y=S.y;go('cases');$('scr').scrollTop=y},sort(v){S.sort=v;draw()},
+want(){if(!S.inn){S.then=S.id;return go('phone')}prep();sheet('want','[data-a="want"]')},nope(){sheet('no','[data-a="nope"]')},
+edit(v){S.id=+v;prep();sheet('want',`[data-a="edit"][data-v="${v}"]`)},close,
+psh(v){S.f.sh=tog(S.f.sh,+v);draw();if(S.f.sh.length)say(picked(C(S.id)).replace(/<[^>]+>/g,''))},pmg(v){S.f.mg=tog(S.f.mg,+v);draw()},
+send(){const h=S.want[S.id];S.want[S.id]={...S.f,fam:S.fam};if(h){go('mine');toast('Change saved.')}else go('done')},
+still(v){S.want[v].fam=S.fam;draw(1);toast('Thanks. We told your recruiter.')},
+drop(v){const o=S.want[v];delete S.want[v];draw(1);toast(`${C(v).town} was removed.`,()=>{S.want[v]=o})},
+why(v){const i=S.id;S.no[i]=v;go('cases');toast(`${C(i).town} is hidden.`,()=>{delete S.no[i]})},unhide(){S.no={};draw(1);toast('Hidden cases are back.')},undo(){undo?.();hide();draw(1)},dismiss(){hide();$('scr').querySelector('h1').focus({preventScroll:true})},
+day(v){S.p.days=tog(S.p.days,+v);draw();count()},shift(v){S.p.shifts=tog(S.p.shifts,v);draw();count()},mi(v){S.p.mi=+v;draw();count()},lic(v){S.p.lic=v;draw();count()},home(v){S.p.home=tog(S.p.home,v);draw();count()},texts(v){S.p.texts=v;draw()},
+fam(v){S.fam=+v;draw()},asJamie(){S.inn=true;S.page='proto';S.sheet=null;S.no={};if(S.fam>=2){S.want[1]={sh:[0,2],mg:[0],fam:0};go('mine')}else{S.id=1;go('detail')}},
+reset(){const {first,peek,notes}=S;S={...fresh(),first,peek,notes};au={code:'',pin:'',pin2:''};document.body.classList.remove('menuon');tour(-1);go('sms')},
+tour(){tour(0)},next(){tour(S.tour+1)},prev(){tour(S.tour-1)},end(){tour(-1)}};
+const w1=()=>{S.inn=true;S.id=1;S.want={1:{sh:[0,2],mg:[0],fam:0}}};
+const GO=[['Text message',()=>S.s='sms'],['Sign in: your phone',()=>{S.first=true;S.s='phone'}],['Sign in: text code',()=>{S.first=true;S.s='code'}],['Sign in: create your PIN',()=>{S.first=true;S.s='pin'}],['Sign in: welcome back',()=>{S.first=false;S.s='phone'}],['Open cases',()=>{S.inn=true;S.s='cases'}],['One case',()=>{S.inn=true;S.s='detail'}],['Pick shifts and meet times',()=>{S.inn=true;S.s='detail';prep();S.sheet='want'}],['Not for me',()=>{S.inn=true;S.s='detail';S.sheet='no'}],['Confirmation',()=>{w1();S.s='done'}],['My interest',()=>{w1();S.s='mine'}],['My interest: family changed a shift',()=>{w1();S.fam=2;S.s='mine'}],['Preferences',()=>{S.inn=true;S.s='info'}]];
+$('goto').innerHTML=GO.map((g,i)=>`<option value="${i}">${i+1}. ${g[0]}</option>`).join('');
+const jump=f=>{const {first,peek,notes,tour:t}=S;S={...fresh(),first,peek,notes,tour:t};er={};f();hide();draw(1)};
+const T=[
+['One text, one shared link','Every nurse gets the same link, because sign-in tells the portal who they are.',GO[0][1],'.bub'],
+['The same front door','Phone, text code, then PIN, just like the family portal. It skips the birth date step because no client identity is shown.',GO[1][1],'.si .card'],
+['Cases that already fit','The nurse lands on cases, with nothing to fill in or review. A filled bar fits their week. An outlined bar doesn’t, and the row says why.',GO[5][1],'#c1'],
+['The family’s own answer','Only shifts with no coverage are listed. The nurse can see when the family last confirmed them.',GO[6][1],'#fam'],
+['Know the physical work','Survey feedback asked for age range and weight. The lifting line says whether that weight matters.',GO[6][1],'#client'],
+['Pick shifts, not whole cases','Shifts that fit are already checked. The nurse can offer one shift or all of them.',GO[7][1],'#ps'],
+['Meet and greets, reused','The times come from what the family chose in their portal, so the recruiter starts with times that work.',GO[7][1],'#pm'],
+['Clear next steps','The nurse sees who acts next and can fix an answer, as families can.',GO[9][1],'.next'],
+['When the family changes something','The approved change reaches the nurse, who can say it still works or change their answer. This is the full circle.',GO[11][1],'#w1'],
+['Preferences with instant results','Every tap saves, and the button counts the cases that fit. Try 30 miles.',GO[12][1],'#live']];
+function tour(i){const tip=$('tip'),on=i>=0&&i<T.length;tip.hidden=!on;$('ctl').hidden=on;if(!on){S.tour=-1;document.body.classList.remove('tour');document.querySelector('.hl')?.classList.remove('hl');if(i>=T.length){S.page='circle';draw(1)}return}
+ document.body.classList.remove('menuon');S.tour=i;const [h,b,f,q]=T[i],fi=S.first;jump(f);if(i!=1)S.first=fi;const last=i==T.length-1;
+ tip.innerHTML=`<span class="sub">Step ${i+1} of ${T.length}</span><h3 tabindex="-1">${h}</h3><p>${b}</p><div class="acts"><button class="btn" data-a="end">Exit</button>${i?'<button class="btn" data-a="prev">Back</button>':''}<button class="btn pri" data-a="next">${last?'See the full circle':'Next'}</button></div>`;
+ const el=document.querySelector(q);el.classList.add('hl');const box=el.closest('.sheet')||$('scr');box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-Math.max(14,Math.min(110,(box.clientHeight-el.offsetHeight)/2));tip.querySelector('h3').focus({preventScroll:true})}
+document.addEventListener('click',ev=>{if(ev.target.id=='ov')return close();const b=ev.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('input',ev=>{const t=ev.target,k=t.dataset.i;if(!k)return;let d=digits(t.value);if(k=='phone'){d=d.slice(0,10);S.phone=t.value=d.length>6?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d.length>3?`(${d.slice(0,3)}) ${d.slice(3)}`:d}else if(k=='zip')S.zip=t.value=d;else au[k]=t.value=d});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id=='c1'||t.id=='c2')S[t.id]=t.checked;if(t.id=='goto'){document.body.classList.remove('menuon');jump(GO[t.value][1]);t.focus()}if(t.id=='f-first'||t.id=='f-peek'){S[t.id.slice(2)]=t.checked;A.reset();t.focus()}});
+document.addEventListener('keydown',ev=>{if(ev.key=='Enter'&&ev.target.dataset?.i)$('scr').querySelector('.btn.pri').click();if(ev.key=='Escape'&&S.sheet)close();
+ if(ev.key=='Tab'&&S.sheet&&$('ov').contains(document.activeElement)){const f=[...$('ov').querySelectorAll('button:not(:disabled)')],a=document.activeElement;if(ev.shiftKey&&(a==f[0]||a.id=='sh')){ev.preventDefault();f.at(-1).focus()}else if(!ev.shiftKey&&a==f.at(-1)){ev.preventDefault();f[0].focus()}}});
+const start=d=>{if(d&&V[d.s])S={...fresh(),...d};S.tour>=0?tour(S.tour):draw()};
+const hot=window.claude?.hot;hot?.snapshot(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
