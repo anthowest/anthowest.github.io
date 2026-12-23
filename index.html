@@ -54,7 +54,7 @@ nav b{margin-right:auto}nav a{padding:10px 0;text-decoration:none}nav a:hover{te
 <div class="hero"><div><h1>I turn manual healthcare work into simple products</h1>
 <p>Product manager in Denver. I work on self-service, workflow automation and AI agents in regulated healthcare, from early research to pilot planning.</p>
 <a class="btn" href="#portal">See my work</a>
-<div class="cert"><img src="img/pmp-badge.png?v=1223" width="240" height="240" alt=""><div><b>Project Management Professional (PMP)</b>Project Management Institute, 2026<br><a href="https://www.credly.com/badges/2946ea7c-58b2-4adc-b571-f199932ec8ef/public_url">Verify my certification</a></div></div></div>
+<div class="cert"><img src="img/pmp-badge.png?v=1223" width="240" height="240" alt=""><div><b>Project Management Professional (PMP)</b>Project Management Institute, 2026<br><a data-track="pmp_verify" href="https://www.credly.com/badges/2946ea7c-58b2-4adc-b571-f199932ec8ef/public_url">Verify my certification</a></div></div></div>
 <div class="phones"><img src="img/form.jpg?v=1223" width="640" height="1318" alt="Prototype screen where a family reviews the care schedule on file"><img src="img/change.jpg?v=1223" width="640" height="1318" alt="Prototype screen where a family changes one day of the schedule"></div></div>
 </div></header>
 <main>
@@ -111,7 +111,7 @@ nav b{margin-right:auto}nav a{padding:10px 0;text-decoration:none}nav a:hover{te
 </div>
 <div class="two"><div><h3>Connecting the two portals</h3><p>Families keep their schedule up to date in the self-service portal, and nurses see the open shifts in this one. When a family’s change is approved, the open case updates too. Any nurse who already showed interest is asked if the new time still works.</p></div>
 <div><h3>The trade-off I’d test</h3><p>Version 1.0 didn’t need an account. With sign-in, nurses see cases that fit them right away, but the extra step could mean fewer responses. I’d compare response rates with 1.0 before committing to it.</p></div></div>
-<p style="margin-top:36px"><a class="btn" href="job-matching-prototype/">Try the prototype</a></p>
+<p style="margin-top:36px"><a class="btn" data-track="prototype_open" href="job-matching-prototype/">Try the prototype</a></p>
 </div></section>
 <section class="band mint" id="decisions"><div class="in"><h2 style="margin-bottom:40px">Three more product decisions</h2>
 <article class="case"><div><h3>Advising against a wider app rollout</h3><p>In a one-market pilot of a mobile app for families, sign-ups grew quickly. But few people kept using it, and families weren’t sure what the app was for.</p><p>I advised executives not to expand it widely yet. I gave them two options, a small second phase or a pause, and defined what a market would need before launch.</p><p><b>Outcome:</b> leadership chose to continue the app. Its long-term vision is still being worked out.</p></div>
@@ -122,15 +122,16 @@ nav b{margin-right:auto}nav a{padding:10px 0;text-decoration:none}nav a:hover{te
 <div class="chart"><div class="bar"><span>Covered by the toolkit <b>~20%</b></span><i style="width:20%"></i></div><div class="bar hot"><span>Left for us to build <b>~80%</b></span><i style="width:80%"></i></div><small>Share of required functionality, estimated in the technical study.</small></div></article>
 </div></section>
 <section class="band" id="built"><div class="in"><h2>I’ve built software too</h2>
-<div class="two" style="margin-top:28px"><div><h3>ConnectCare, 2022</h3><p>A small health record app I built and deployed in a one-week sprint while training as a software engineer. Providers can manage a patient list and add visit records. Python, Django and PostgreSQL.</p><p style="margin-top:14px"><a href="https://github.com/anthowest/ConnectCare">See the code on GitHub</a></p></div>
+<div class="two" style="margin-top:28px"><div><h3>ConnectCare, 2022</h3><p>A small health record app I built and deployed in a one-week sprint while training as a software engineer. Providers can manage a patient list and add visit records. Python, Django and PostgreSQL.</p><p style="margin-top:14px"><a data-track="github_open" href="https://github.com/anthowest/ConnectCare">See the code on GitHub</a></p></div>
 <div><h3>Why it matters now</h3><p>I don’t write code for a living, but I understand data models and why a small change can turn into a big job. That helps me ask engineers better questions and build my own prototypes.</p></div></div>
 </div></section></main>
-<footer class="band foot" id="contact"><div class="in"><h2>Let’s talk</h2><p>I’m looking for product manager roles in Denver, or remote in the US.</p><div class="reach"><button type="button" class="btn" id="show">Show my email</button><a class="btn" id="mail" hidden></a><button type="button" class="btn alt" id="copy" hidden>Copy</button><a class="btn alt" href="https://www.linkedin.com/in/anthonypwest">Message me on LinkedIn</a><span id="copied" role="status"></span></div>
-<small>Company and colleague names are left out on purpose.</small></div></footer>
+<footer class="band foot" id="contact"><div class="in"><h2>Let’s talk</h2><p>I’m looking for product manager roles in Denver, or remote in the US.</p><div class="reach"><button type="button" class="btn" id="show" data-track="email_show">Show my email</button><a class="btn" id="mail" data-track="email_write" hidden></a><button type="button" class="btn alt" id="copy" data-track="email_copy" hidden>Copy</button><a class="btn alt" data-track="linkedin_open" href="https://www.linkedin.com/in/anthonypwest">Message me on LinkedIn</a><span id="copied" role="status"></span></div>
+<small>Company and colleague names are left out on purpose.<br>This site uses Google Analytics to count visits and button clicks. It’s turned off for visitors in Europe and for browsers that send a Global Privacy Control signal.</small></div></footer>
 <script>
 // The address is only put together after a click, so it is not sitting in the page for spam bots
 {const $=i=>document.getElementById(i),mail=$('mail'),said=$('copied');
 $('show').onclick=()=>{const m=[...atob('bW9jLmR1b2xjaUA0MXRzZXd5bm9odG5h')].reverse().join('');mail.textContent=m;mail.href='mailto:'+m;mail.hidden=false;$('copy').hidden=!navigator.clipboard;$('show').hidden=true;mail.focus()};
 $('copy').onclick=()=>navigator.clipboard.writeText(mail.textContent).then(()=>said.textContent='Copied',()=>said.textContent='Couldn\u2019t copy. Select the address instead.')}
 </script>
+<script src="analytics.js" defer></script>
 </body></html>
